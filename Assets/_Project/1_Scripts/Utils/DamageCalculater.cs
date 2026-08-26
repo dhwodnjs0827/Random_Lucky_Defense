@@ -9,12 +9,6 @@ using UnityEngine;
 /// </summary>
 public static class DamageCalculator
 {
-#if ADDRESSABLE
-    private const string DAMAGE_RATE_BY_CLASS_DATA_SO_PATH = "DamageRateByClassData";
-#else
-    private const string DAMAGE_RATE_BY_CLASS_DATA_SO_PATH = "Data/SO/DamageRateByClassData";
-#endif
-
     private static Dictionary<(HeroClassType, MonsterType), DamageRateByClassDataSO> damageRateByClassData = new();
 
     public static IDictionary<(HeroClassType, MonsterType), DamageRateByClassDataSO> DamageRateByClassData =>
@@ -25,7 +19,7 @@ public static class DamageCalculator
     /// </summary>
     public static async UniTask InitializeAsync()
     {
-        var datas = await AddressableManager.Instance.LoadAllAsync<DamageRateByClassDataSO>(DAMAGE_RATE_BY_CLASS_DATA_SO_PATH);
+        var datas = await AddressableManager.Instance.LoadAllAsync<DamageRateByClassDataSO>(AddressableLabels.DAMAGE_RATE_BY_CLASS_DATA);
         foreach (var data in datas)
         {
             if (!damageRateByClassData.ContainsKey((data.ClassType, data.MonsterType)))
