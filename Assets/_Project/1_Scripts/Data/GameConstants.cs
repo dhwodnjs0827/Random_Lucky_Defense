@@ -65,9 +65,9 @@ public static class GameConstants
 }
 
 /// <summary>
-/// Resources 경로
+/// 어드레서블 데이터 주소
 /// </summary>
-public static class ResourcesPath
+public static class DataResources
 {
     public const string INITIAL_GAME_CONFIG = "Data/SO/InitialGameConfig";
 }

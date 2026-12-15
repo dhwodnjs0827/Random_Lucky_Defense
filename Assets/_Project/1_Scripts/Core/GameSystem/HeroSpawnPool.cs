@@ -138,7 +138,7 @@ public class HeroSpawnPool
     /// </summary>
     private void CheckEmptyEquippedHeroes()
     {
-        var initialConfig = Resources.Load<InitialGameConfig>("Data/SO/InitialGameConfig");
+        var initialConfig = SaveLoadManager.Instance.GameConfig;
         var defaultHeroes = initialConfig.defaultHeroes;
         var allGrades = Enum.GetValues(typeof(HeroGradeType));
 

@@ -1,6 +1,5 @@
 using Cysharp.Threading.Tasks;
 using UnityEditor;
-using UnityEngine;
 
 /// <summary>
 /// 저장/불러오기 담당 클래스
@@ -12,6 +11,7 @@ public class SaveLoadManager : Singleton<SaveLoadManager>
     private SaveData saveData;
 
     public SaveData SaveData => saveData;
+    public InitialGameConfig GameConfig => gameConfig;
 
     public SaveLoadManager()
     {
@@ -20,7 +20,7 @@ public class SaveLoadManager : Singleton<SaveLoadManager>
 
     public async UniTask InitializeAsync()
     {
-        var newData = InitializeSaveData();
+        var newData = await InitializeSaveDataAsync();
         var loadedData = await LoadAsync();
         if (loadedData != null)
         {
@@ -53,11 +53,11 @@ public class SaveLoadManager : Singleton<SaveLoadManager>
         saveData = null;
     }
 
-    private SaveData InitializeSaveData()
+    private async UniTask<SaveData> InitializeSaveDataAsync()
     {
-        var config = Resources.Load<InitialGameConfig>(ResourcesPath.INITIAL_GAME_CONFIG);
+        gameConfig = await AddressableManager.Instance.LoadAsync<InitialGameConfig>(DataResources.INITIAL_GAME_CONFIG);
         var playerName = FirebaseManager.Instance.CurrentUser?.UserId ?? "Guest";
 
-        return SaveDataFactory.CreateNewSaveData(config, playerName);
+        return SaveDataFactory.CreateNewSaveData(gameConfig, playerName);
     }
 }
