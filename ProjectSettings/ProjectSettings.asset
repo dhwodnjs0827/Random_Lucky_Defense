@@ -167,7 +167,7 @@ PlayerSettings:
   androidMaxAspectRatio: 2.4
   androidMinAspectRatio: 1
   applicationIdentifier:
-    Android: com.Jaewon.Random_Lucky_Defense
+    Android: com.Jaewon.randomluckydefense
     Standalone: com.DefaultCompany.2D-URP
   buildNumber:
     Standalone: 0
