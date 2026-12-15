@@ -90,6 +90,31 @@ public partial class FirebaseManager
             return null;
         }
     }
+    
+    /// <summary>
+    /// 구글 ID 토큰으로 Firebase 로그인
+    /// </summary>
+    public async UniTask<FirebaseUser> SignInWithGoogleAsync(string idToken)
+    {
+        if (!isInitialized)
+        {
+            CDebug.LogError("[FirebaseManager] Firebase 초기화가 되지 않았습니다!");
+            return null;
+        }
+
+        try
+        {
+            var credential = GoogleAuthProvider.GetCredential(idToken, null);
+            var user = await auth.SignInWithCredentialAsync(credential);
+            CDebug.Log($"[FirebaseManager] 구글 로그인 성공: {user.UserId}");
+            return user;
+        }
+        catch (Exception e)
+        {
+            CDebug.LogError($"[FirebaseManager] 로그인 실패: {e.Message}");
+            return null;
+        }
+    }
 
     /// <summary>
     /// 자동 로그인 처리

@@ -14,7 +14,7 @@ public class GameManager : MonoSingleton<GameManager>
         try
         {
             await InitializeAsync();
-            await SceneLoadManager.Instance.LoadSceneAsync(SceneType.LobbyScene);
+            EventManager.Dispatch(GameEventType.GameInitializeCompleted);
         }
         catch (Exception e)
         {
@@ -44,14 +44,17 @@ public class GameManager : MonoSingleton<GameManager>
         {
 #if FIREBASE_ENABLED
             tasks.Add(async () => await FirebaseManager.Instance.InitializeFirebaseAsync());
-            tasks.Add(async () => await FirebaseManager.Instance.AutoSignInAsync());
+            //tasks.Add(async () => await FirebaseManager.Instance.AutoSignInAsync());
 #endif
             tasks.Add(LocalizationManager.Instance.InitializeAsync);
             tasks.Add(AddressableManager.Instance.InitializeAsync);
             tasks.Add(AudioManager.Instance.InitializeAsync);
             tasks.Add(DataManager.Instance.InitializeAsync);
-            tasks.Add(SaveLoadManager.Instance.InitializeAsync);
-            tasks.Add(PlayerDataManager.Instance.InitializeAsync);
+            if (FirebaseManager.Instance.IsSignedIn)
+            {
+                tasks.Add(SaveLoadManager.Instance.InitializeAsync);
+                tasks.Add(PlayerDataManager.Instance.InitializeAsync);
+            }
             tasks.Add(UIManager.Instance.InitializeAsync);
             tasks.Add(SceneLoadManager.Instance.InitializeAsync);
             tasks.Add(ToastManager.Instance.InitializeAsync);
