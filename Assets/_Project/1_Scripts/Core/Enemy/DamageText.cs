@@ -35,7 +35,8 @@ public class DamageText : MonoBehaviour, IPoolable
             .Append(damageText.DOFade(0f, fadeTime))
             .OnComplete(() => ObjectPoolManager.Instance.Release(gameObject))
             .SetAutoKill(false)
-            .Pause();
+            .Pause()
+            .SetLink(gameObject);
     }
 
     /// <summary>
