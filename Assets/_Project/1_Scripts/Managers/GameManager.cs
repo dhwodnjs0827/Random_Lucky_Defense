@@ -44,17 +44,20 @@ public class GameManager : MonoSingleton<GameManager>
         {
 #if FIREBASE_ENABLED
             tasks.Add(async () => await FirebaseManager.Instance.InitializeFirebaseAsync());
-            //tasks.Add(async () => await FirebaseManager.Instance.AutoSignInAsync());
+            tasks.Add(async () => await FirebaseManager.Instance.AutoSignInAsync());
 #endif
             tasks.Add(LocalizationManager.Instance.InitializeAsync);
             tasks.Add(AddressableManager.Instance.InitializeAsync);
             tasks.Add(AudioManager.Instance.InitializeAsync);
             tasks.Add(DataManager.Instance.InitializeAsync);
-            if (FirebaseManager.Instance.IsSignedIn)
+            tasks.Add(async () =>
             {
-                tasks.Add(SaveLoadManager.Instance.InitializeAsync);
-                tasks.Add(PlayerDataManager.Instance.InitializeAsync);
-            }
+                // 로그인 태스크 실행 이후 시점에 판단해야 하므로 태스크 내부에서 검사
+                if (FirebaseManager.Instance.IsSignedIn)
+                {
+                    await InitializePlayerDataAsync();
+                }
+            });
             tasks.Add(UIManager.Instance.InitializeAsync);
             tasks.Add(SceneLoadManager.Instance.InitializeAsync);
             tasks.Add(ToastManager.Instance.InitializeAsync);
@@ -70,5 +73,14 @@ public class GameManager : MonoSingleton<GameManager>
             CDebug.LogException(e);
             throw;
         }
+    }
+
+    /// <summary>
+    /// 플레이어 데이터 초기화 (로그인 완료 후 호출)
+    /// </summary>
+    public async UniTask InitializePlayerDataAsync()
+    {
+        await SaveLoadManager.Instance.InitializeAsync();
+        await PlayerDataManager.Instance.InitializeAsync();
     }
 }

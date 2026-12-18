@@ -1,4 +1,6 @@
+using System;
 using Cysharp.Threading.Tasks;
+using Firebase.Auth;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -32,6 +34,7 @@ public class UITitle : MonoBehaviour, IEventListener
     {
         EventManager.Subscribe<float>(GameEventType.GameInitializeProgress, UpdateLoadingBar);
         EventManager.Subscribe(GameEventType.GameInitializeCompleted, CompleteInitialization);
+        GoogleSignInManager.OnSignInSuccess += OnGoogleSignInSuccess;
 
         gameStartButton.onClick.AddListener(OnClickStartGameButton);
         googleButton.onClick.AddListener(OnClickGoogleSignInButton);
@@ -48,6 +51,7 @@ public class UITitle : MonoBehaviour, IEventListener
 
         EventManager.Unsubscribe(GameEventType.GameInitializeCompleted, CompleteInitialization);
         EventManager.Unsubscribe<float>(GameEventType.GameInitializeProgress, UpdateLoadingBar);
+        GoogleSignInManager.OnSignInSuccess -= OnGoogleSignInSuccess;
     }
 
     private void UpdateLoadingBar(float progress)
@@ -99,6 +103,29 @@ public class UITitle : MonoBehaviour, IEventListener
 
     private void OnClickGuestSignInButton()
     {
-        FirebaseManager.Instance.SignInAnonymouslyAsync().Forget();
+        SignInAsync(FirebaseManager.Instance.SignInAnonymouslyAsync).Forget();
+    }
+
+    private void OnGoogleSignInSuccess(string idToken)
+    {
+        SignInAsync(() => FirebaseManager.Instance.SignInWithGoogleAsync(idToken)).Forget();
+    }
+
+    /// <summary>
+    /// 로그인 후 플레이어 데이터 초기화, 성공 시 게임 시작 버튼 표시
+    /// </summary>
+    private async UniTaskVoid SignInAsync(Func<UniTask<FirebaseUser>> signIn)
+    {
+        signInButtonGroup.SetActive(false);
+
+        var user = await signIn();
+        if (user == null)
+        {
+            signInButtonGroup.SetActive(true);
+            return;
+        }
+
+        await GameManager.Instance.InitializePlayerDataAsync();
+        CompleteInitialization();
     }
 }
